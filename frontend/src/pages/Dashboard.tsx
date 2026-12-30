@@ -123,6 +123,7 @@ export default function Dashboard({ onOpenTickets, onBusyChange }: Props) {
     setError(null);
     setTicketError(null);
     setCreatedTicketId(null);
+    setResult(null);
     setBusy(true);
 
     try {

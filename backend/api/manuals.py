@@ -18,4 +18,6 @@ def upload(file: UploadFile = File(...)):
         chunks = ingest_pdf(data, file.filename or "manual.pdf")
     except PdfReadError as exc:
         raise HTTPException(422, "Could not read PDF file. Make sure it is a valid, unencrypted PDF.") from exc
+    if chunks == 0:
+        raise HTTPException(422, "No readable text found in this PDF (it may contain only scanned images).")
     return {"chunks": chunks}

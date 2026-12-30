@@ -21,20 +21,22 @@ def input_parser(state: AgentState):
     seen = vision_service.analyze_image(*state["image"]) if "image" in state else vision_service.VisionResult()
     code = re.search(r"\bE\d{2}\b", text, re.I)
     serial = re.search(r"\bWM-\d{4}\b", text, re.I)
-    error_code = seen.error_code or (code.group().upper() if code else None)
-    query = " ".join(filter(None, [text, error_code, seen.visible_damage]))
+    error_code = (seen.error_code or (code.group() if code else "")).strip().upper() or None
+    serial_no = (seen.serial_no or (serial.group() if serial else "")).strip().upper() or None
+    query = " ".join(filter(None, [text.strip(), error_code, seen.visible_damage]))
     return {"query": query, "error_code": error_code,
-            "serial_no": seen.serial_no or (serial.group().upper() if serial else None),
+            "serial_no": serial_no,
             "retries": 0, "trace": _trace(state, "input")}
 
 
 def ml_triage(state: AgentState):
-    urgency = ml_service.predict_urgency(state["query"])
+    query = state["query"].strip()
+    urgency = ml_service.predict_urgency(query) if query else "Low"
     return {"urgency": urgency, "trace": _trace(state, f"triage: {urgency}")}
 
 
 def rag_retrieve(state: AgentState):
-    docs = rag_service.retrieve(state["query"])
+    docs = rag_service.retrieve(state["query"]) if state["query"].strip() else []
     return {"docs": docs, "trace": _trace(state, f"manual search: {len(docs)} chunks")}
 
 

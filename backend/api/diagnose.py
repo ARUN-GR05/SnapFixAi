@@ -18,6 +18,8 @@ async def read_upload(file: UploadFile, kind: str) -> bytes:
     if not (file.content_type or "").startswith(kind):
         raise HTTPException(415, f"Expected a {kind} file")
     data = await file.read(MAX_BYTES + 1)
+    if not data:
+        raise HTTPException(422, f"Uploaded {kind.rstrip('/')} file is empty")
     if len(data) > MAX_BYTES:
         raise HTTPException(413, "File is larger than 10 MB")
     return data
